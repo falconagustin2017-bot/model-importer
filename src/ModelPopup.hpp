@@ -3,20 +3,24 @@
 #include <Geode/Geode.hpp>
 #include <Geode/ui/TextInput.hpp>
 #include <Geode/utils/file.hpp>
+#include <Geode/utils/async.hpp>
 #include "ModelView.hpp"
 
 using namespace geode::prelude;
 
-class ModelPopup : public Popup<> {
+// Written for Geode 5.x (Popup is not templated, async file picking).
+class ModelPopup : public Popup {
 protected:
     ModelView* m_view = nullptr;
     TextInput* m_pathInput = nullptr;
     TextInput* m_angleInputs[3] = {nullptr, nullptr, nullptr};
     CCLabelBMFont* m_status = nullptr;
     CCMenuItemToggler* m_wireToggle = nullptr;
-    EventListener<Task<Result<std::filesystem::path>>> m_pickListener;
+    async::TaskHolder<Result<std::optional<std::filesystem::path>>> m_pickHolder;
 
-    bool setup() override {
+    bool init() {
+        if (!Popup::init(480.f, 300.f)) return false;
+
         this->setTitle("3D Model Importer");
         auto mod = Mod::get();
 
@@ -186,16 +190,16 @@ protected:
     void onPick(CCObject*) {
         file::FilePickOptions opts;
         opts.filters.push_back({"3D models", {"*.obj", "*.stl"}});
-        m_pickListener.bind([this](Task<Result<std::filesystem::path>>::Event* e) {
-            if (auto* res = e->getValue()) {
-                if (res->isOk()) {
-                    auto p = res->unwrap();
-                    m_pathInput->setString(utils::string::pathToString(p));
-                    this->loadFromPath(p);
-                }
+        m_pickHolder.spawn(
+            file::pick(file::PickMode::OpenFile, opts),
+            [this](Result<std::optional<std::filesystem::path>> result) {
+                if (!result.isOk()) return;
+                auto picked = result.unwrap();
+                if (!picked) return; // user cancelled
+                m_pathInput->setString(utils::string::pathToString(*picked));
+                this->loadFromPath(*picked);
             }
-        });
-        m_pickListener.setFilter(file::pick(file::PickMode::OpenFile, opts));
+        );
     }
 
     void onImport(CCObject*) {
@@ -236,7 +240,7 @@ protected:
 public:
     static ModelPopup* create() {
         auto ret = new ModelPopup();
-        if (ret->initAnchored(480.f, 300.f)) {
+        if (ret->init()) {
             ret->autorelease();
             return ret;
         }
