@@ -85,7 +85,13 @@ protected:
 
     void onUseSelected(CCObject*) {
         auto ui = EditorUI::get();
-        GameObject* obj = ui ? ui->getSingleSelectedObj() : nullptr;
+        GameObject* obj = nullptr;
+        if (ui) {
+            obj = ui->m_selectedObject;
+            if (!obj && ui->m_selectedObjects && ui->m_selectedObjects->count() > 0) {
+                obj = static_cast<GameObject*>(ui->m_selectedObjects->objectAtIndex(0));
+            }
+        }
         if (!obj) {
             FLAlertLayer::create(
                 "Nothing selected",
