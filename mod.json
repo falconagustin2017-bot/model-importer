@@ -1,0 +1,36 @@
+{
+	"geode": "4.6.0",
+	"gd": {
+		"win": "2.2074",
+		"android": "2.2074",
+		"mac": "2.2074",
+		"ios": "2.2074"
+	},
+	"id": "yourname.model-importer",
+	"name": "3D Model Importer",
+	"version": "v1.0.0",
+	"developer": "yourname",
+	"description": "Import .obj / .stl 3D models and view them as wireframe lines, with adjustable angle.",
+	"settings": {
+		"default-wireframe": {
+			"type": "bool",
+			"name": "Wireframe by default",
+			"description": "Start with wireframe (lines only) mode enabled.",
+			"default": true
+		},
+		"line-thickness": {
+			"type": "float",
+			"name": "Line thickness",
+			"description": "Thickness of the traced wireframe lines.",
+			"default": 1.0,
+			"min": 0.25,
+			"max": 5.0
+		},
+		"wire-color": {
+			"type": "color",
+			"name": "Line color",
+			"description": "Color used for the wireframe lines / filled faces.",
+			"default": "#00FFFF"
+		}
+	}
+}
